@@ -33,7 +33,7 @@ class ApiClient {
         .map((item) => Project.fromJson(item as Map<String, dynamic>))
         .toList();
   }
-  
+
   Future<Project> createProject(
     Project project, {
     required String token,
@@ -51,7 +51,7 @@ class ApiClient {
     return Project.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
-  Future<List<Experience>> getExperience() async {
+  Future<List<Experience>> getExperiences() async {
     final response = await _client.get(
       _uri('/api/v1/experiences/'),
       headers: const {'Accept': 'application/json'},
