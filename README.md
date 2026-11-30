@@ -147,4 +147,4 @@ Backend: [myportfolio-django](https://github.com/Leficullen/myportfolio-django).
 
 ### AI disclosure
 
-OpenAI Codex digunakan untuk meninjau persyaratan dan membantu mengubah integrasi token Experience, pengujian, serta dokumentasi. Perubahan perlu ditinjau dan diuji bersama backend sebelum digunakan sebagai contoh.
+OpenAI Codex digunakan untuk meninjau persyaratan dan membantu mengubah integrasi token Experience, pengujian, serta dokumentasi. Selain itu kebanyakan implementasi teknikal dilakukan secara mandiri dengan mengandalkan tutotial 10
