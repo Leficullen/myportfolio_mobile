@@ -15,6 +15,9 @@ class Experience {
     this.endedAt,
     this.isCurrent,
     this.duration,
+    this.starCount = 0,
+    this.isStarred = false,
+    this.starredByNames = '',
   });
 
   @JsonKey(includeToJson: false)
@@ -31,6 +34,12 @@ class Experience {
   final bool? isCurrent;
   @JsonKey(includeToJson: false)
   final int? duration;
+  @JsonKey(includeToJson: false, defaultValue: 0)
+  final int starCount;
+  @JsonKey(includeToJson: false, defaultValue: false)
+  final bool isStarred;
+  @JsonKey(includeToJson: false, defaultValue: '')
+  final String starredByNames;
 
   bool get ongoing => isCurrent ?? endedAt == null;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:myportfolio_mobile/projects_page.dart';
+import 'package:myportfolio_mobile/experiences_page.dart';
 import 'package:myportfolio_mobile/screens/experience_form.dart';
 import 'package:myportfolio_mobile/screens/login_screen.dart';
 import 'package:myportfolio_mobile/screens/menu.dart';
@@ -63,6 +64,11 @@ class LeftDrawer extends StatelessWidget {
                 replace(const ProjectFormPage());
               }
             },
+          ),
+          ListTile(
+            leading: const Icon(Icons.work_outline),
+            title: const Text('Experiences'),
+            onTap: () => replace(const ExperiencesPage()),
           ),
           ListTile(
             leading: const Icon(Icons.add_circle_outline),

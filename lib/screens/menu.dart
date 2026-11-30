@@ -31,7 +31,12 @@ class MyHomePage extends StatelessWidget {
   ];
 
   final List<ItemHomePage> experienceItems = [
-    ItemHomePage("Lihat Experience", Icons.cases_rounded, Colors.green, page: const ExperiencesPage()),
+    ItemHomePage(
+      "Lihat Experience",
+      Icons.cases_rounded,
+      Colors.green,
+      page: const ExperiencesPage(),
+    ),
     ItemHomePage(
       "Tambah Experience",
       Icons.add_circle,
