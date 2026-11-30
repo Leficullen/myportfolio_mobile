@@ -1,5 +1,7 @@
 # PBP - Portfolio Mobile
 
+[![CI](https://github.com/Leficullen/myportfolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/Leficullen/myportfolio_mobile/actions/workflows/main.yaml)
+
 ### 👤 Student Information
 
 | Information    | Details                                                                               |
@@ -102,7 +104,7 @@ Dalam mengerjakan tugas ini, saya tidak menggnakan bantuan AI apapun, karena mos
 Projects are loaded from the Django `/api/v1/projects/` API. The app uses the
 backend's `url_link` and `image` field names. Project creation requires a
 superuser token; the token is kept in memory and is cleared on logout or app
-restart. The experience form remains local as in Assignment 8.
+restart. Experiences are also loaded from the Django API and created with a token.
 
 After `flutter pub get`, generate the JSON serialization code before running,
 testing, or building:
@@ -122,3 +124,27 @@ If unset, the build uses the emulator default.
 The Django backend must enable DRF token authentication and CORS, expose token
 and logout endpoints, and run its migrations. The Django server must be running
 and reachable for end-to-end testing.
+
+
+## Assignment 9
+
+### Setup and verification
+
+Backend: [myportfolio-django](https://github.com/Leficullen/myportfolio-django). The configured deployment origin is `https://muh-alfi-myportfolio.pws.cs.ui.ac.id`; deploy the backend revision with token authentication for Experience before using it for this assignment.
+
+1. Set up the backend according to its README, run its migrations, create a superuser, and start Django with `python manage.py runserver`.
+2. In this repository, run `flutter pub get` and `dart run build_runner build --delete-conflicting-outputs`.
+3. Run `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000`, or use the deployed HTTPS origin as `API_BASE_URL`. Android emulator users can use `http://10.0.2.2:8000` for a local backend. Configure CORS on the backend for the Flutter web origin.
+4. Open Experiences without logging in, inspect an item, then submit a new experience using a superuser account. Check the new entry in Django. To test expiry, remove the user's token in Django Admin and submit again; the app should request login again.
+5. Run `flutter analyze` and `flutter test`. The GitHub Actions release APK uses the repository variable `API_BASE_URL`; set it to a reachable HTTPS backend origin before building a distributable APK.
+
+### Pertanyaan reflektif
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` menghasilkan konversi JSON yang konsisten antara nama Dart seperti `startedAt` dan nama DRF `started_at`. `@JsonKey(includeToJson: false)` mencegah data yang dihitung server atau ID dikirim saat membuat entri. Tanpa pemetaan ini, salah mengetik `startedAt` pada map dapat membuat tanggal mulai tidak tersimpan. Model yang bertipe juga memusatkan konversi sehingga widget tidak perlu menyusun map sendiri.
+2. Future dibuat di `initState()` agar rebuild widget tidak memulai GET baru setiap kali state atau tampilan berubah. `ApiException` mempertahankan status HTTP sehingga UI dapat membedakan token tidak valid dari error lain dan menampilkan pesan atau meminta login; `null` tidak menjelaskan apakah data kosong atau permintaan gagal.
+3. `SessionAuthentication` menggunakan cookie sesi dan perlindungan CSRF, sehingga cocok untuk browser Django yang mempertahankan sesi. `TokenAuthentication` mengirim token pada header `Authorization`, sesuai untuk klien Flutter yang memanggil API. Keduanya tetap tersedia di backend: token untuk aplikasi mobile dan sesi untuk alur web Django. Endpoint tulis tetap memeriksa izin pengguna, bukan hanya keberadaan token.
+4. Job `build` memakai `very_good_workflows` untuk menyiapkan Flutter, menghasilkan kode JSON, memeriksa format dan analisis statis, serta menjalankan tes dan pemeriksaan cakupan. Job `build_apk` berjalan setelahnya, menghasilkan ulang kode dan membangun APK release yang diunggah sebagai `app-release-apk`. File `*.g.dart` diabaikan Git karena dapat dihasilkan ulang dari model; langkah setup dan build pada CI harus menjalankan `build_runner` sebelum analyzer atau compiler membutuhkannya.
+
+### AI disclosure
+
+OpenAI Codex digunakan untuk meninjau persyaratan dan membantu mengubah integrasi token Experience, pengujian, serta dokumentasi. Perubahan perlu ditinjau dan diuji bersama backend sebelum digunakan sebagai contoh.
