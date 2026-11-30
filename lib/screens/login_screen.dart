@@ -4,7 +4,8 @@ import 'package:myportfolio_mobile/services/api_client.dart';
 import 'package:myportfolio_mobile/services/auth_state.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.forSession = false});
+  final bool forSession;
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
@@ -19,7 +20,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _submitting = true);
     try {
-      await context.read<AuthState>().login(_username.trim(), _password);
+      final auth = context.read<AuthState>();
+      if (widget.forSession) {
+        await auth.loginSession(_username.trim(), _password);
+      } else {
+        await auth.login(_username.trim(), _password);
+      }
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (error) {
       if (mounted) {

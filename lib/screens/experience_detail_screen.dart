@@ -13,16 +13,22 @@ class ExperienceDetailScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (experience.image.isNotEmpty)
+          if (experience.thumbnail != null && experience.thumbnail!.isNotEmpty)
             Image.network(
-              experience.image,
+              experience.thumbnail!,
               errorBuilder: (_, _, _) => const Text('Image unavailable'),
             ),
-          Text(experience.title, style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            experience.title,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: 12),
           Text(experience.description),
           const SizedBox(height: 12),
-          Text('Status: ${experience.status}'),
+          Text(
+            'Category: ${experience.categoryDisplay ?? experience.category}',
+          ),
+          Text('Status: ${experience.ongoing ? 'Ongoing' : 'Completed'}'),
         ],
       ),
     ),

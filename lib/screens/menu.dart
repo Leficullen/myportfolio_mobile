@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myportfolio_mobile/projects_page.dart';
+import 'package:myportfolio_mobile/experiences_page.dart';
 import 'package:myportfolio_mobile/screens/experience_form.dart';
 import 'package:myportfolio_mobile/screens/project_form.dart';
 import 'package:myportfolio_mobile/widgets/project_card.dart';
@@ -30,7 +31,7 @@ class MyHomePage extends StatelessWidget {
   ];
 
   final List<ItemHomePage> experienceItems = [
-    ItemHomePage("Lihat Experience", Icons.cases_rounded, Colors.green),
+    ItemHomePage("Lihat Experience", Icons.cases_rounded, Colors.green, page: const ExperiencesPage()),
     ItemHomePage(
       "Tambah Experience",
       Icons.add_circle,

@@ -9,8 +9,12 @@ class Experience {
     required this.title,
     required this.description,
     required this.category,
-    required this.status,
-    this.image = '',
+    this.categoryDisplay,
+    this.thumbnail,
+    this.startedAt,
+    this.endedAt,
+    this.isCurrent,
+    this.duration,
   });
 
   @JsonKey(includeToJson: false)
@@ -18,9 +22,17 @@ class Experience {
   final String title;
   final String description;
   final String category;
-  final String status;
-  @JsonKey(defaultValue: '')
-  final String image;
+  @JsonKey(includeToJson: false)
+  final String? categoryDisplay;
+  final String? thumbnail;
+  final DateTime? startedAt;
+  final DateTime? endedAt;
+  @JsonKey(includeToJson: false)
+  final bool? isCurrent;
+  @JsonKey(includeToJson: false)
+  final int? duration;
+
+  bool get ongoing => isCurrent ?? endedAt == null;
 
   factory Experience.fromJson(Map<String, dynamic> json) =>
       _$ExperienceFromJson(json);
