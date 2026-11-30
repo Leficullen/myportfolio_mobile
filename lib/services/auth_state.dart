@@ -6,11 +6,10 @@ class AuthState extends ChangeNotifier {
   final ApiClient _apiClient;
   String? _token;
   String? get token => _token;
-  bool get isLoggedIn => _token != null || hasSession;
-  bool get hasSession => _apiClient.hasSession;
+  bool get isLoggedIn => _token != null;
 
-  Future<void> loginSession(String username, String password) async {
-    await _apiClient.loginSession(username, password);
+  void clearToken() {
+    _token = null;
     notifyListeners();
   }
 
@@ -22,7 +21,6 @@ class AuthState extends ChangeNotifier {
   Future<void> logout() async {
     final token = _token;
     try {
-      await _apiClient.logoutSession();
       if (token != null) await _apiClient.logout(token: token);
     } finally {
       _token = null;

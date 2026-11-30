@@ -182,4 +182,36 @@ void main() {
     expect(find.text('Add Experience Form'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('expired experience token requests login again', (tester) async {
+    final api = ApiClient(
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/token/')) {
+          return http.Response('{"token":"secret"}', 200);
+        }
+        if (request.url.path.endsWith('/experiences/')) {
+          return http.Response('', 401);
+        }
+        return http.Response('', 404);
+      }),
+    );
+    addTearDown(api.close);
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MyApp(apiClient: api));
+    await tester.tap(find.text('Tambah Experience'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Internship');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Description');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'owner');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('Session expired. Please log in again.'), findsOneWidget);
+  });
 }

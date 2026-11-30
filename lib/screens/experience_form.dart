@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:myportfolio_mobile/models/experience.dart';
 import 'package:myportfolio_mobile/services/api_client.dart';
+import 'package:myportfolio_mobile/services/auth_state.dart';
+import 'package:myportfolio_mobile/experiences_page.dart';
 import 'package:myportfolio_mobile/widgets/auth_guard.dart';
 import 'package:myportfolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
@@ -64,7 +66,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     }
     setState(() => _submitting = true);
     try {
-      if (!await ensureSessionLoggedIn(context) || !mounted) return;
+      if (!await ensureLoggedIn(context) || !mounted) return;
       final experience = Experience(
         title: _title.trim(),
         description: _description.trim(),
@@ -73,7 +75,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         startedAt: _startedAt,
         endedAt: _endedAt,
       );
-      await context.read<ApiClient>().createExperience(experience);
+      await context.read<ApiClient>().createExperience(
+        experience,
+        token: context.read<AuthState>().token!,
+      );
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -89,22 +94,26 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         ),
       );
       if (!mounted) return;
-      _formKey.currentState!.reset();
-      setState(() {
-        _title = _description = _thumbnail = '';
-        _category = 'internship';
-        _startedAt = _endedAt = null;
-      });
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const ExperiencesPage()),
+      );
     } on ApiException catch (error) {
+      if (error.statusCode == 401 && mounted) {
+        context.read<AuthState>().clearToken();
+      }
       if (mounted) {
         final message = switch (error.statusCode) {
           400 => 'Please check the submitted experience details.',
-          401 || 403 =>
-            'Access denied. Creating experiences requires an owner session.',
+          401 => 'Session expired. Please log in again.',
+          403 =>
+            'Access denied. Creating experiences requires an owner account.',
           _ => 'Could not create experience (${error.statusCode}).',
         };
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+        if (error.statusCode == 401) {
+          await ensureLoggedIn(context, message: message);
+        }
       }
     } catch (_) {
       if (mounted) {

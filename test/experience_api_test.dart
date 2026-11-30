@@ -7,31 +7,58 @@ import 'package:myportfolio_mobile/models/experience.dart';
 import 'package:myportfolio_mobile/services/api_client.dart';
 
 void main() {
-  test('session login sends Django cookies and CSRF when creating experience', () async {
-    final client = ApiClient(baseUrl: 'http://localhost:8000', client: MockClient((request) async {
-      if (request.url.path == '/login/' && request.method == 'GET') {
-        return http.Response('', 200, headers: {'set-cookie': 'csrftoken=oldcsrf; Path=/; SameSite=Lax'});
-      }
-      if (request.url.path == '/login/' && request.method == 'POST') {
-        expect(request.headers['cookie'], contains('csrftoken=oldcsrf'));
-        expect(request.bodyFields['csrfmiddlewaretoken'], 'oldcsrf');
-        return http.Response('', 302, headers: {'set-cookie': 'csrftoken=newcsrf; Path=/, sessionid=session123; HttpOnly; Path=/'});
-      }
-      expect(request.url.path, '/api/v1/experiences/');
-      expect(request.headers['cookie'], 'sessionid=session123; csrftoken=newcsrf');
-      expect(request.headers['x-csrftoken'], 'newcsrf');
-      final data = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(data['category'], 'internship');
-      expect(data, isNot(contains('status')));
-      return http.Response(jsonEncode({
-        ...data, 'id': 'abc', 'category_display': 'Internship',
-        'is_current': true, 'duration': 0,
-      }), 201);
-    }));
-    await client.loginSession('owner', 'password');
-    final experience = await client.createExperience(const Experience(title: 'Title', description: 'Description', category: 'internship'));
-    expect(experience.ongoing, isTrue);
+  const payload = {
+    'id': 'abc',
+    'title': 'Internship',
+    'description': 'Worked on a project',
+    'category': 'internship',
+    'category_display': 'Internship',
+    'thumbnail': null,
+    'started_at': null,
+    'ended_at': null,
+    'is_current': true,
+    'duration': 0,
+  };
+
+  test('experience list is public and creation sends a token', () async {
+    final api = ApiClient(
+      baseUrl: 'https://example.com',
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/v1/experiences/');
+        if (request.method == 'GET') {
+          expect(request.headers.containsKey('authorization'), isFalse);
+          return http.Response(jsonEncode([payload]), 200);
+        }
+        expect(request.headers['authorization'], 'Token secret');
+        expect(jsonDecode(request.body), isNot(contains('id')));
+        expect(jsonDecode(request.body), isNot(contains('is_current')));
+        return http.Response(jsonEncode(payload), 201);
+      }),
+    );
+    final experience = (await api.getExperiences()).single;
     expect(experience.categoryDisplay, 'Internship');
-    client.close();
+    expect(experience.ongoing, isTrue);
+    expect((await api.createExperience(experience, token: 'secret')).id, 'abc');
+    api.close();
+  });
+
+  test('experience creation surfaces an expired token', () async {
+    final api = ApiClient(
+      client: MockClient((_) async => http.Response('', 401)),
+    );
+    await expectLater(
+      api.createExperience(
+        const Experience(
+          title: 'Title',
+          description: 'Description',
+          category: 'internship',
+        ),
+        token: 'expired',
+      ),
+      throwsA(
+        isA<ApiException>().having((error) => error.statusCode, 'status', 401),
+      ),
+    );
+    api.close();
   });
 }
