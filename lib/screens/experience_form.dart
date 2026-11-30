@@ -48,9 +48,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   }
 
   Future<void> _submit() async {
-    if (_formKey.currentState!.validate() || _submitting) return;
+    if (!_formKey.currentState!.validate() || _submitting) return;
     setState(() {
-      _submitting = false;
+      _submitting = true;
     });
     try {
       if (!await ensureLoggedIn(context) || !mounted) return;
@@ -81,7 +81,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       );
       if (!mounted) return;
       _formKey.currentState!.reset();
-      _experienceName = _description = _status = _category = "";
+      _experienceName = _description = "";
+      _status = "Ongoing";
+      _category = "Internship";
     } on ApiException catch (error) {
       if (error.statusCode == 401 && mounted) {
         try {
@@ -235,44 +237,48 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
                     ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog<void>(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text("Experience Added Succefully!"),
-                            content: SingleChildScrollView(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Experience Name: $_experienceName'),
-                                  Text('Description: $_description'),
-                                  Text('Category: $_category'),
-                                  Text('Status: $_status'),
-                                ],
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  _formKey.currentState!.reset();
-                                  setState(() {
-                                    _experienceName = "";
-                                    _description = "";
-                                    _category = "Internship";
-                                    _status = "Ongoing";
-                                  });
-                                },
-                                child: const Text("Ok"),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                    },
-                    child: const Text("Save"),
+                    onPressed: _submitting ? null : _submit,
+                    // {
+                    // if (_formKey.currentState!.validate()) {
+                    //   showDialog<void>(
+                    //     context: context,
+                    //     builder: (context) => AlertDialog(
+                    //       title: const Text("Experience Added Succefully!"),
+                    //       content: SingleChildScrollView(
+                    //         child: Column(
+                    //           mainAxisAlignment: MainAxisAlignment.start,
+                    //           mainAxisSize: MainAxisSize.min,
+                    //           children: [
+                    //             Text('Experience Name: $_experienceName'),
+                    //             Text('Description: $_description'),
+                    //             Text('Category: $_category'),
+                    //             Text('Status: $_status'),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //       actions: [
+                    //         TextButton(
+                    //           onPressed: () {
+                    //             Navigator.pop(context);
+                    //             _formKey.currentState!.reset();
+                    //             setState(() {
+                    //               _experienceName = "";
+                    //               _description = "";
+                    //               _category = "Internship";
+                    //               _status = "Ongoing";
+                    //             });
+                    //           },
+                    //           child: const Text("Ok"),
+                    //         ),
+                    //       ],
+                    //     ),
+                    //   );
+                    // }
+                    // },
+                    // child: const Text("Save"),
+                    child: _submitting
+                        ? const CircularProgressIndicator()
+                        : const Text("Sav e"),
                   ),
                 ),
               ),
